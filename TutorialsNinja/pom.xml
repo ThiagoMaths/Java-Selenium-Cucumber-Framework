@@ -4,6 +4,9 @@
     <groupId>TutorialsNinja</groupId>
     <artifactId>TutorialsNinja</artifactId>
     <version>0.0.1-SNAPSHOT</version>
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
     <dependencies>
         <dependency>
             <groupId>io.cucumber</groupId>
@@ -101,8 +104,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.14.0</version>
                 <configuration>
-                    <source>21</source>
-                    <target>21</target>
+                    <release>21</release>
                 </configuration>
             </plugin>
             <plugin>
@@ -115,6 +117,9 @@
                 </includes>
 
                 <testFailureIgnore>false</testFailureIgnore>
+                <systemPropertyVariables>
+                    <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+                </systemPropertyVariables>
             </configuration>
             </plugin>
         </plugins>

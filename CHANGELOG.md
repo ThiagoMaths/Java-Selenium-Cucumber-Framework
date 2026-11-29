@@ -9,3 +9,4 @@
 - Configurable application URL and page-load timeout; use the HTTPS demo endpoint by default.
 - Propagate test failures to CI while preserving Allure reports; publish Pages only from master outside pull requests.
 - Correct local execution commands and remove the unused preview compiler flag.
+- Keep current Allure results inside the cleanable Maven target directory to avoid mixing tracked historical results into the new report.

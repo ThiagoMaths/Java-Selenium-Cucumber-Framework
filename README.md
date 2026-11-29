@@ -50,7 +50,7 @@ The quality of this framework lies in its architecture, which was carefully plan
 **Viewing the Reports:**
 1.  After the test execution, generate and serve the Allure report with the command:
     ```bash
-    allure serve TutorialsNinja/allure-results
+    allure serve TutorialsNinja/target/allure-results
     ```
 2.  Your browser will automatically open with the complete results dashboard.
 
@@ -129,7 +129,7 @@ A qualidade deste framework reside em sua arquitetura, que foi cuidadosamente pl
 **Visualizando os Relatórios:**
 1.  Após a execução dos testes, gere e sirva o relatório do Allure com o comando:
     ```bash
-    allure serve TutorialsNinja/allure-results
+    allure serve TutorialsNinja/target/allure-results
     ```
 2.  Seu navegador abrirá automaticamente com o dashboard completo dos resultados.
 
