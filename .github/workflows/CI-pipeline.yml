@@ -2,7 +2,9 @@ name: Java UI Automation CI
 
 on:
   push:
-    branches: [ Refactor ]
+    branches: [ master, Refactor ]
+  pull_request:
+    branches: [ master, Refactor ]
   workflow_dispatch:
 
 jobs:
@@ -34,9 +36,9 @@ jobs:
         working-directory: ./TutorialsNinja
         run: |
           mvn clean test -Dbrowser.type=chrome -Dbrowser.headless=true -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer=warn
-        continue-on-error: true
 
       - name: 5. Set up Allure Commandline
+        if: always()
         run: |
           wget https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/2.29.0/allure-commandline-2.29.0.zip
           
@@ -60,7 +62,7 @@ jobs:
           retention-days: 7
 
       - name: 8. Deploy Report to GitHub Pages
-        if: always()
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

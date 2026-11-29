@@ -44,13 +44,13 @@ The quality of this framework lies in its architecture, which was carefully plan
 2.  Open a terminal in the project's root folder.
 3.  Run the following Maven command to execute all tests:
     ```bash
-    mvn clean test
+    mvn -f TutorialsNinja/pom.xml clean test
     ```
 
 **Viewing the Reports:**
 1.  After the test execution, generate and serve the Allure report with the command:
     ```bash
-    allure serve
+    allure serve TutorialsNinja/allure-results
     ```
 2.  Your browser will automatically open with the complete results dashboard.
 
@@ -60,13 +60,13 @@ The quality of this framework lies in its architecture, which was carefully plan
 
 This framework is fully integrated with a GitHub Actions workflow defined in `.github/workflows/CI-pipeline.yml`.
 
-This pipeline automatically triggers on every `push` to the main branches, ensuring that no regressions are introduced.
+This pipeline automatically triggers on pushes and pull requests to `master` and `Refactor`, ensuring that no regressions are introduced.
 
 **The automated pipeline performs the following steps:**
 1.  **Set up:** Checks out the code, sets up JDK 21, and caches Maven dependencies.
-2.  **Test Execution:** Runs the entire test suite (`mvn clean test`) in a **headless Linux environment**.
+2.  **Test Execution:** Runs the entire test suite (`mvn -f TutorialsNinja/pom.xml clean test`) in a **headless Linux environment**.
 3.  **Report Generation:** Uses `allure-commandline` to generate the HTML report from the test results (even if tests fail).
-4.  **Report Deployment:** Automatically publishes the generated `allure-report` folder to a dedicated `gh-pages` branch.
+4.  **Report Deployment:** On pushes to `master` or manual runs from `master`, publishes the generated `allure-report` folder to a dedicated `gh-pages` branch.
 
 📊 **You can view the latest executive test report, published live from the CI pipeline, at any time:**
 
@@ -123,13 +123,13 @@ A qualidade deste framework reside em sua arquitetura, que foi cuidadosamente pl
 2.  Abra um terminal na pasta raiz do projeto.
 3.  Execute o seguinte comando Maven para rodar todos os testes:
     ```bash
-    mvn clean test
+    mvn -f TutorialsNinja/pom.xml clean test
     ```
 
 **Visualizando os Relatórios:**
 1.  Após a execução dos testes, gere e sirva o relatório do Allure com o comando:
     ```bash
-    allure serve
+    allure serve TutorialsNinja/allure-results
     ```
 2.  Seu navegador abrirá automaticamente com o dashboard completo dos resultados.
 
@@ -139,13 +139,13 @@ A qualidade deste framework reside em sua arquitetura, que foi cuidadosamente pl
 
 Este framework é totalmente integrado com um *workflow* do GitHub Actions definido em `.github/workflows/CI-pipeline.yml`.
 
-Este pipeline é disparado automaticamente a cada `push` para os branches principais, garantindo que nenhuma regressão seja introduzida.
+Este pipeline é disparado automaticamente em pushes e pull requests para `master` e `Refactor`, garantindo que nenhuma regressão seja introduzida.
 
 **O pipeline automatizado executa os seguintes passos:**
 1.  **Configuração:** Clona o código, configura o JDK 21 e armazena as dependências do Maven em cache.
-2.  **Execução de Testes:** Roda a suíte de testes completa (`mvn clean test`) num ambiente **Linux headless**.
+2.  **Execução de Testes:** Roda a suíte de testes completa (`mvn -f TutorialsNinja/pom.xml clean test`) num ambiente **Linux headless**.
 3.  **Geração de Relatório:** Usa o `allure-commandline` para gerar o relatório HTML a partir dos resultados (mesmo que os testes falhem).
-4.  **Deploy do Relatório:** Publica automaticamente a pasta `allure-report` gerada para um *branch* dedicado `gh-pages`.
+4.  **Deploy do Relatório:** Em pushes para `master` ou execuções manuais a partir de `master`, publica a pasta `allure-report` gerada para um *branch* dedicado `gh-pages`.
 
 📊 **Você pode ver o último relatório executivo de testes, publicado ao vivo pelo pipeline, a qualquer momento:**
 

@@ -103,7 +103,6 @@
                 <configuration>
                     <source>21</source>
                     <target>21</target>
-                    <compilerArgs>--enable-preview</compilerArgs>
                 </configuration>
             </plugin>
             <plugin>
@@ -115,7 +114,7 @@
                     <include>**/Runner.java</include>
                 </includes>
 
-                <testFailureIgnore>true</testFailureIgnore>
+                <testFailureIgnore>false</testFailureIgnore>
             </configuration>
             </plugin>
         </plugins>
