@@ -6,10 +6,24 @@ on:
   pull_request:
     branches: [ master, Refactor ]
   workflow_dispatch:
+    inputs:
+      browser:
+        description: Browser for the UI scenarios
+        type: choice
+        options: [chrome, firefox]
+        default: chrome
+      tags:
+        description: Cucumber expression (use @regression for the full suite)
+        type: string
+        default: '@smoke'
 
 jobs:
   test-and-report:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TEST_BROWSER: ${{ inputs.browser || 'chrome' }}
+      CUCUMBER_TAGS: ${{ inputs.tags || '@smoke' }}
 
     permissions:
       contents: write
@@ -35,7 +49,7 @@ jobs:
       - name: 4. Run tests with Maven
         working-directory: ./TutorialsNinja
         run: |
-          mvn clean test -Dbrowser.type=chrome -Dbrowser.headless=true -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer=warn
+          mvn --batch-mode --no-transfer-progress clean test "-Dbrowser.type=$TEST_BROWSER" -Dbrowser.headless=true "-Dcucumber.filter.tags=$CUCUMBER_TAGS" -DpageLoadTimeout=60 -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer=warn
 
       - name: 5. Set up Allure Commandline
         if: always()

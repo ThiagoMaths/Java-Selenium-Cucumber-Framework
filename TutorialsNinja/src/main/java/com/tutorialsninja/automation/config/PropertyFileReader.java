@@ -38,7 +38,7 @@ public class PropertyFileReader implements ConfigurationReader {
 
     @Override
     public String getUrl() {
-        return properties.getProperty(URL_KEY);
+        return System.getProperty("app.url", properties.getProperty(URL_KEY));
     }
 
     @Override
@@ -48,7 +48,8 @@ public class PropertyFileReader implements ConfigurationReader {
 
     @Override
     public int getPageLoadTimeOut() {
-        return Integer.parseInt(properties.getProperty(PAGE_LOAD_TIMEOUT_KEY));
+        return Integer.parseInt(System.getProperty("pageLoadTimeout",
+                properties.getProperty(PAGE_LOAD_TIMEOUT_KEY, properties.getProperty("PageLoadTimeOut", "60"))));
     }
 
 

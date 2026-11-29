@@ -64,7 +64,7 @@ This pipeline automatically triggers on pushes and pull requests to `master` and
 
 **The automated pipeline performs the following steps:**
 1.  **Set up:** Checks out the code, sets up JDK 21, and caches Maven dependencies.
-2.  **Test Execution:** Runs the entire test suite (`mvn -f TutorialsNinja/pom.xml clean test`) in a **headless Linux environment**.
+2.  **Test Execution:** Runs the `@smoke` scenarios by default in a **headless Linux environment**.
 3.  **Report Generation:** Uses `allure-commandline` to generate the HTML report from the test results (even if tests fail).
 4.  **Report Deployment:** On pushes to `master` or manual runs from `master`, publishes the generated `allure-report` folder to a dedicated `gh-pages` branch.
 
@@ -143,7 +143,7 @@ Este pipeline é disparado automaticamente em pushes e pull requests para `maste
 
 **O pipeline automatizado executa os seguintes passos:**
 1.  **Configuração:** Clona o código, configura o JDK 21 e armazena as dependências do Maven em cache.
-2.  **Execução de Testes:** Roda a suíte de testes completa (`mvn -f TutorialsNinja/pom.xml clean test`) num ambiente **Linux headless**.
+2.  **Execução de Testes:** Roda os cenários `@smoke` por padrão num ambiente **Linux headless**.
 3.  **Geração de Relatório:** Usa o `allure-commandline` para gerar o relatório HTML a partir dos resultados (mesmo que os testes falhem).
 4.  **Deploy do Relatório:** Em pushes para `master` ou execuções manuais a partir de `master`, publica a pasta `allure-report` gerada para um *branch* dedicado `gh-pages`.
 
@@ -152,3 +152,21 @@ Este pipeline é disparado automaticamente em pushes e pull requests para `maste
 **[https://thiagomaths.github.io/Java-Selenium-Cucumber-Framework/](https://thiagomaths.github.io/Java-Selenium-Cucumber-Framework/)**
 
 </details>
+
+## November 2026 evolution / Evolução de novembro de 2026
+
+- `@smoke`: four scenarios covering empty login, MacBook/iPhone search and no-result search.
+- `@regression`: all feature scenarios, including registration and account flows.
+- Manual GitHub Actions runs allow Chrome or Firefox and a Cucumber tag expression.
+- `-Dapp.url=...` overrides the demo URL; `-DpageLoadTimeout=60` bounds page loading.
+- Product search checks names and empty-result text, rather than only opening the page.
+
+Run the smoke suite from the repository root:
+
+```shell
+mvn -f TutorialsNinja/pom.xml clean test -Dbrowser.type=chrome -Dbrowser.headless=true -Dcucumber.filter.tags=@smoke
+```
+
+Run full regression by replacing `@smoke` with `@regression`. For a syntax/step-binding check without opening a browser, add `-Dcucumber.execution.dry-run=true`; a dry run does not validate browser behavior.
+
+The suite depends on a public demo website and its current catalog. Account scenarios also depend on test data; passing smoke scenarios does not certify full regression. See [CHANGELOG.md](CHANGELOG.md) for the unreleased changes.

@@ -1,3 +1,4 @@
+@regression
 Feature: Registration functionality scenarios
 
   @Register @One

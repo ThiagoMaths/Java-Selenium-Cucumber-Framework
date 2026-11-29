@@ -14,6 +14,7 @@ import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.time.Duration;
 
 public class Hooks {
     private static Logger log = LoggerFactory.getLogger(Hooks.class);
@@ -26,6 +27,7 @@ public class Hooks {
         String browser = Base.reader.getBrowser();
         WebDriver driver = Browser.startBrowser(browser);
         DriverManager.setDriver(driver);
+        driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(Base.reader.getPageLoadTimeOut()));
         DriverManager.getDriver().manage().window().maximize();
         SQLiteHandler.getConnection();
     }

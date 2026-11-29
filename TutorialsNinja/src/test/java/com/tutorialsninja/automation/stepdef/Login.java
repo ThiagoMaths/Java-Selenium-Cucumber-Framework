@@ -40,7 +40,7 @@ public class Login {
 
     @Then("I should be able login successfully")
     public void i_should_be_able_login_successfully() {
-        myAccountPage.isMyAccountBreadDisplayed();
+        Assert.assertTrue("My Account breadcrumb must be visible", myAccountPage.isMyAccountBreadDisplayed());
     }
 
     @When("I enter Email and Password invalid")

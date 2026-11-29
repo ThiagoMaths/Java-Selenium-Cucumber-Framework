@@ -1,12 +1,18 @@
+@regression
 Feature: Search functionality scenarios
 
-  @Search @One
-  Scenario: Verify whether the User is able to search for the products
+  @Search @One @smoke
+  Scenario Outline: Search returns the requested product
     Given I launch the application
-    When I search for a product
-    Then I should see the product in the search results
+    When I search for product "<product>"
+    Then I should see product "<product>" in the search results
 
-  @Search @Two
+    Examples:
+      | product |
+      | MacBook |
+      | iPhone  |
+
+  @Search @Two @smoke
   Scenario: Verify whether the User is informed when the product being searched is not available
     Given I launch the application
     When I search for a product missing
