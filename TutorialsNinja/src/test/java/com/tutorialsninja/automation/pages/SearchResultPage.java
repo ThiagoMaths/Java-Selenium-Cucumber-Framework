@@ -11,6 +11,7 @@ import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 
 public class SearchResultPage {
@@ -47,7 +48,8 @@ public class SearchResultPage {
     }
 
     public boolean isSearchEmpty() {
-        return Elements.isDisplayed(driver, searchEmpty);
+        return new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input[id='button-search']+h2+p"))) != null;
     }
 
     public boolean hasProduct() {
@@ -55,7 +57,13 @@ public class SearchResultPage {
     }
 
     public String emptyMessage() {
-        return searchEmpty.getText().trim();
+        return new WebDriverWait(driver, Duration.ofSeconds(10))
+                .ignoring(StaleElementReferenceException.class)
+                .until(browser -> {
+                    WebElement message = browser.findElement(By.cssSelector("input[id='button-search']+h2+p"));
+                    String text = message.getText().trim();
+                    return message.isDisplayed() && !text.isEmpty() ? text : null;
+                });
     }
 
 }
