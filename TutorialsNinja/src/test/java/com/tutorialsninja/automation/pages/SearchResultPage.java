@@ -7,6 +7,10 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import java.util.List;
 import java.util.Locale;
+import java.time.Duration;
+import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 
 public class SearchResultPage {
@@ -31,8 +35,11 @@ public class SearchResultPage {
     public List<WebElement> productNames;
 
     public boolean containsProduct(String expectedName) {
-        return productNames.stream().anyMatch(product -> product.getText().toLowerCase(Locale.ROOT)
-                .contains(expectedName.toLowerCase(Locale.ROOT)));
+        return new WebDriverWait(driver, Duration.ofSeconds(10))
+                .ignoring(StaleElementReferenceException.class)
+                .until(browser -> browser.findElements(By.cssSelector(".product-thumb h4 a")).stream()
+                        .anyMatch(product -> product.getText().toLowerCase(Locale.ROOT)
+                                .contains(expectedName.toLowerCase(Locale.ROOT))));
     }
 
     public boolean isSearchResult() {
@@ -52,3 +59,4 @@ public class SearchResultPage {
     }
 
 }
+
