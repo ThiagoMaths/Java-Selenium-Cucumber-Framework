@@ -55,7 +55,7 @@ public class Register {
 
     @Then("I should see that the User account is not created")
     public void i_should_see_that_the_user_account_is_not_created() {
-        registerPage.registerNoCreated();
+        Assert.assertTrue("Registration page must remain visible after rejection", registerPage.registerNoCreated());
     }
 
     @And("I should see the error message informing the user to fill the mandatory fields")
@@ -76,7 +76,7 @@ public class Register {
 
     @Then("I should see that the User is restricted from creating duplicate account")
     public void i_should_see_that_the_user_is_restricted_from_creating_duplicate_account() {
-        registerPage.duplicateAccount();
+        Assert.assertTrue("Duplicate email warning must be visible", registerPage.duplicateAccount());
     }
 
 

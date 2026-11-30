@@ -184,3 +184,8 @@ These checks validate framework integration with a controlled UI. They do **not*
 The external demo currently shows an access-verification screen to GitHub-hosted automation. Its `@smoke`/`@regression` suites remain available for an authorized environment that permits automation, but are not certified by the local suite. Manual workflow runs allow selecting these tags; automatic runs use `@local`.
 
 A normal unfiltered `mvn test` includes both local and external features. Use explicit tags when you want isolated execution. Parallel execution is not enabled: the existing shared configuration and temporary URL override require sequential scenarios.
+### Validation scope
+
+Automatic CI runs the three local browser scenarios and two driver-cleanup unit tests on **both Chrome and Firefox**, sequentially to reuse the Maven and Allure caches. Manual runs use the selected browser. Each browser has a separate downloadable report and raw Surefire results.
+
+All 15 Cucumber scenarios passed step-binding validation (dry run). This checks syntax and glue only: the 12 external-demo scenarios remain unverified against the live application because of its access-verification screen. GitHub Pages deployment is not exercised by PR runs.

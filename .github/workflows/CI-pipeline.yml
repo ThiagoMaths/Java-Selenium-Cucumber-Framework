@@ -23,6 +23,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         browser: ${{ fromJSON(inputs.browser == 'firefox' && '["firefox"]' || inputs.browser == 'chrome' && '["chrome"]' || '["chrome","firefox"]') }}
     env:
@@ -55,15 +56,23 @@ jobs:
         run: |
           mvn --batch-mode --no-transfer-progress clean test "-Dbrowser.type=$TEST_BROWSER" -Dbrowser.headless=true "-Dcucumber.filter.tags=$CUCUMBER_TAGS" -DpageLoadTimeout=60 -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer=warn
 
-      - name: 5. Set up Allure Commandline
+      - name: Cache Allure Commandline
         if: always()
+        id: allure-cache
+        uses: actions/cache@v4
+        with:
+          path: ./allure-tool
+          key: ${{ runner.os }}-allure-commandline-2.29.0
+
+      - name: 5. Set up Allure Commandline
+        if: always() && steps.allure-cache.outputs.cache-hit != 'true'
         run: |
           curl --fail --location --retry 5 --retry-all-errors --retry-delay 10 --max-time 120 --output allure-commandline-2.29.0.zip https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/2.29.0/allure-commandline-2.29.0.zip
-          
-          sudo apt-get update -y && sudo apt-get install -y unzip
-          
-          unzip allure-commandline-2.29.0.zip -d ./allure-tool
-          
+          unzip -q allure-commandline-2.29.0.zip -d ./allure-tool
+
+      - name: Add Allure to PATH
+        if: always()
+        run: |
           echo "$GITHUB_WORKSPACE/allure-tool/allure-2.29.0/bin" >> $GITHUB_PATH
 
       - name: 6. Generate Allure Report
