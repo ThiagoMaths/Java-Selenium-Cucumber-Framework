@@ -1,191 +1,134 @@
-### Advanced Web UI Test Automation Framework
+# Framework de automação web com Java, Selenium e Cucumber
 
-![CI/CD Pipeline Status](https://github.com/thiagomaths/Java-Selenium-Cucumber-Framework/actions/workflows/CI-pipeline.yml/badge.svg)
+[![Status dos testes](https://github.com/ThiagoMaths/Java-Selenium-Cucumber-Framework/actions/workflows/CI-pipeline.yml/badge.svg?branch=fix%2Fci-failure-reporting)](https://github.com/ThiagoMaths/Java-Selenium-Cucumber-Framework/actions/workflows/CI-pipeline.yml)
 
-#### Overview
+Projeto de automação de testes de interface com **Java 21**, **Selenium WebDriver** e **Cucumber**. Utiliza Page Object Model para separar a interação com as páginas das etapas e validações dos cenários.
 
-This repository contains a robust, scalable, and maintainable test automation framework built with **Java**, **Selenium**, and **Cucumber**. The project was architected to go beyond a simple test script, applying software engineering principles and design patterns to create a professional-grade solution, ready for Continuous Integration (CI/CD) environments.
+Há dois ambientes de execução: uma página local controlada, usada para validar o framework no CI, e a aplicação pública TutorialsNinja, com cenários de busca, login e cadastro.
 
-The automation target is an e-commerce website, demonstrating the framework's application in a real-world scenario.
+## Tecnologias e organização
 
-#### Architectural Principles & Key Features
+- **Java 21 e Maven:** compilação, dependências e execução.
+- **Selenium:** controle de Chrome e Firefox.
+- **Cucumber e JUnit:** cenários em Gherkin e testes de unidade.
+- **Allure:** relatórios HTML dos cenários Cucumber.
+- **SQLite, OpenCSV e JavaFaker:** armazenamento e geração de dados dos cenários da demo.
+- **GitHub Actions:** execução automática e armazenamento dos resultados.
 
-The quality of this framework lies in its architecture, which was carefully planned with a focus on scalability and maintainability.
+```text
+.github/workflows/CI-pipeline.yml
+TutorialsNinja/
+├── pom.xml
+└── src/
+    ├── main/java/com/tutorialsninja/automation/
+    │   ├── base/
+    │   ├── config/
+    │   ├── framework/
+    │   └── utils/
+    ├── main/resources/ConfigurationFile/config.properties
+    ├── test/java/com/tutorialsninja/automation/
+    │   ├── fixtures/
+    │   ├── framework/
+    │   ├── pages/
+    │   ├── runner/
+    │   └── stepdef/
+    └── test/resources/
+        ├── FeatureFiles/
+        └── csv/
+```
 
-* **Behavior-Driven Development (BDD) with Cucumber:** Tests are written in Gherkin (`.feature`), a natural language that describes the system's behavior.
-* **Page Object Model (POM):** UI interaction is fully abstracted into Page classes, ensuring code reusability.
-* **Thread-Safe WebDriver Management for Parallel Execution:** The framework uses `ThreadLocal` to manage WebDriver instances, ensuring that each test thread has its own isolated instance. This makes the framework **parallel-execution ready**.
-* **Advanced Test Data Management Strategy:** It uses a hybrid approach with **SQLite** for user creation and **CSV/Faker** for other test data.
-* **Clean Code Principles:** The code was refactored to follow Clean Code best practices, with a clear **separation of concerns** (Asserts in Step Definitions, not in Pages).
-* **Executive Reporting with Allure Report:** Result reporting is done through **Allure**, which generates interactive and detailed HTML dashboards.
-* **Fully Automated CI/CD Pipeline:** Integrated with **GitHub Actions** for automated testing, report generation, and live dashboard publication.
+O `DriverManager` mantém a referência do navegador em `ThreadLocal` e a remove mesmo se o fechamento da sessão falhar. A execução dos cenários continua sequencial: configurações compartilhadas e dados de teste ainda precisam ser isolados antes de habilitar paralelismo.
 
-#### Tech Stack
+## Executar os testes locais
 
-* **Language:** Java (JDK 21)
-* **Web Automation:** Selenium WebDriver
-* **BDD Testing Framework:** Cucumber
-* **Build & Dependency Management:** Apache Maven
-* **Reporting:** Allure Report
-* **CI/CD:** GitHub Actions
-* **Data Management:** SQLite, OpenCSV, JavaFaker
-* **Logging:** SLF4J & Log4j2
-* **Test Runner:** JUnit
+Pré-requisitos: JDK 21, Maven e Chrome ou Firefox instalados. O gerenciamento do driver pode precisar de acesso à internet no primeiro uso. Allure Commandline é necessário apenas para visualizar o relatório HTML localmente.
 
-#### How to Run the Project (Local)
+```shell
+git clone https://github.com/ThiagoMaths/Java-Selenium-Cucumber-Framework.git
+cd Java-Selenium-Cucumber-Framework
+mvn -f TutorialsNinja/pom.xml clean verify -Dbrowser.type=chrome -Dbrowser.headless=true -Dcucumber.filter.tags=@local
+```
 
-**Prerequisites:**
-* Java (JDK 21) installed
-* Apache Maven installed
-* Allure Commandline installed
+Para executar com Firefox, substitua `-Dbrowser.type=chrome` por `-Dbrowser.type=firefox`. Os comandos acima partem da raiz do repositório; também é possível entrar em `TutorialsNinja` e executar o Maven sem `-f TutorialsNinja/pom.xml`.
 
-**Running the Tests:**
-1.  Clone this repository.
-2.  Open a terminal in the project's root folder.
-3.  Run the following Maven command to execute all tests:
-    ```bash
-    mvn -f TutorialsNinja/pom.xml clean test
-    ```
+A seleção `@local` executa **três cenários de navegador**:
 
-**Viewing the Reports:**
-1.  After the test execution, generate and serve the Allure report with the command:
-    ```bash
-    allure serve TutorialsNinja/target/allure-results
-    ```
-2.  Your browser will automatically open with the complete results dashboard.
+1. Busca de MacBook.
+2. Busca de iPhone.
+3. Busca de um produto inexistente e validação da mensagem de resultado vazio.
 
----
+Cada cenário inicia e encerra um servidor HTTP local com uma página mínima de loja e catálogo fixo. O Selenium utiliza os mesmos objetos de página de busca do projeto. Também são executados **dois testes de unidade** sobre a limpeza da referência do driver.
 
-### CI/CD Pipeline with GitHub Actions
+Esses testes validam o framework em uma interface controlada. Eles não comprovam o comportamento da demo externa, dos fluxos de conta ou de uma loja em produção.
 
-This framework is fully integrated with a GitHub Actions workflow defined in `.github/workflows/CI-pipeline.yml`.
+## Suítes da demo externa
 
-This pipeline automatically triggers on pushes and pull requests to `master` and `Refactor`, ensuring that no regressions are introduced.
-
-**The automated pipeline performs the following steps:**
-1.  **Set up:** Checks out the code, sets up JDK 21, and caches Maven dependencies.
-2.  **Test Execution:** Runs the `@local` scenarios against an owned minimal UI fixture by default in a **headless Linux environment**.
-3.  **Report Generation:** Uses `allure-commandline` to generate the HTML report from the test results (even if tests fail).
-4.  **Report Deployment:** On pushes to `master` or manual runs from `master`, publishes the generated `allure-report` folder to a dedicated `gh-pages` branch.
-
-📊 **You can view the latest executive test report, published live from the CI pipeline, at any time:**
-
-**[https://thiagomaths.github.io/Java-Selenium-Cucumber-Framework/](https://thiagomaths.github.io/Java-Selenium-Cucumber-Framework/)**
-
----
-
-<details>
-<summary>🇧🇷 Ver este README em Português</summary>
-
-### Framework Avançado de Automação de Testes para UI Web
-
-![Status do Pipeline de CI/CD](https://github.com/thiagomaths/Java-Selenium-Cucumber-Framework/actions/workflows/CI-pipeline.yml/badge.svg)
-
-#### Visão Geral
-
-Este repositório contém um framework de automação de testes robusto, escalável e de fácil manutenção, construído com **Java**, **Selenium** e **Cucumber**. O projeto foi arquitetado para ir além de um simples script de teste, aplicando princípios de engenharia de software e padrões de design para criar uma solução de nível profissional, pronta para ambientes de Integração Contínua (CI/CD).
-
-O alvo da automação é um site de e-commerce, demonstrando a aplicação do framework em um cenário do mundo real.
-
-#### Princípios de Arquitetura e Features Principais
-
-A qualidade deste framework reside em sua arquitetura, que foi cuidadosamente planejada com foco em escalabilidade e manutenibilidade.
-
-* **Behavior-Driven Development (BDD) com Cucumber:** Os testes são escritos em Gherkin (.feature), uma linguagem natural que descreve o comportamento do sistema.
-* **Page Object Model (POM):** A interação com a UI é totalmente abstraída em classes de Page, garantindo a reutilização do código.
-* **Gerenciamento de WebDriver Thread-Safe para Execução Paralela:** O framework utiliza `ThreadLocal` para gerenciar as instâncias do WebDriver, garantindo que cada thread de teste tenha sua própria instância isolada. Isso torna o framework **pronto para execução paralela**.
-* **Estratégia Avançada de Gerenciamento de Dados de Teste:** Utiliza uma abordagem híbrida com **SQLite** para criação de usuários e **CSV/Faker** para outros dados de teste.
-* **Princípios de Clean Code:** O código foi refatorado para seguir as melhores práticas de Clean Code, com uma clara **separação de responsabilidades** (Asserts nos Step Definitions, não nas Pages).
-* **Relatórios Executivos com Allure Report:** A comunicação dos resultados é feita através do **Allure**, que gera dashboards HTML interativos e detalhados.
-* **Pipeline de CI/CD Automatizada:** Integrado com **GitHub Actions** para execução, geração de relatórios e publicação automatizada.
-
-#### Stack de Tecnologias
-
-* **Linguagem:** Java (JDK 21)
-* **Automação Web:** Selenium WebDriver
-* **Framework de Testes BDD:** Cucumber
-* **Build e Dependências:** Apache Maven
-* **Relatórios:** Allure Report
-* **CI/CD:** GitHub Actions
-* **Gestão de Dados:** SQLite, OpenCSV, JavaFaker
-* **Logging:** SLF4J & Log4j2
-* **Runner de Teste:** JUnit
-
-#### Como Executar o Projeto (Localmente)
-
-**Pré-requisitos:**
-* Java (JDK 21) instalado
-* Apache Maven instalado
-* Allure Commandline instalado
-
-**Executando os Testes:**
-1.  Clone este repositório.
-2.  Abra um terminal na pasta raiz do projeto.
-3.  Execute o seguinte comando Maven para rodar todos os testes:
-    ```bash
-    mvn -f TutorialsNinja/pom.xml clean test
-    ```
-
-**Visualizando os Relatórios:**
-1.  Após a execução dos testes, gere e sirva o relatório do Allure com o comando:
-    ```bash
-    allure serve TutorialsNinja/target/allure-results
-    ```
-2.  Seu navegador abrirá automaticamente com o dashboard completo dos resultados.
-
----
-
-### Pipeline de CI/CD com GitHub Actions
-
-Este framework é totalmente integrado com um *workflow* do GitHub Actions definido em `.github/workflows/CI-pipeline.yml`.
-
-Este pipeline é disparado automaticamente em pushes e pull requests para `master` e `Refactor`, garantindo que nenhuma regressão seja introduzida.
-
-**O pipeline automatizado executa os seguintes passos:**
-1.  **Configuração:** Clona o código, configura o JDK 21 e armazena as dependências do Maven em cache.
-2.  **Execução de Testes:** Roda os cenários `@local` em uma página de teste própria por padrão num ambiente **Linux headless**.
-3.  **Geração de Relatório:** Usa o `allure-commandline` para gerar o relatório HTML a partir dos resultados (mesmo que os testes falhem).
-4.  **Deploy do Relatório:** Em pushes para `master` ou execuções manuais a partir de `master`, publica a pasta `allure-report` gerada para um *branch* dedicado `gh-pages`.
-
-📊 **Você pode ver o último relatório executivo de testes, publicado ao vivo pelo pipeline, a qualquer momento:**
-
-**[https://thiagomaths.github.io/Java-Selenium-Cucumber-Framework/](https://thiagomaths.github.io/Java-Selenium-Cucumber-Framework/)**
-
-</details>
-
-## November 2026 evolution / Evolução de novembro de 2026
-
-- `@smoke`: four scenarios covering empty login, MacBook/iPhone search and no-result search.
-- `@regression`: all feature scenarios, including registration and account flows.
-- Manual GitHub Actions runs allow Chrome or Firefox and a Cucumber tag expression.
-- `-Dapp.url=...` overrides the demo URL; `-DpageLoadTimeout=60` bounds page loading.
-- Product search checks names and empty-result text, rather than only opening the page.
-
-Run the smoke suite from the repository root:
+| Tag | Cobertura |
+| --- | --- |
+| `@local` | Três cenários na página local controlada. |
+| `@smoke` | Quatro cenários da demo: login sem credenciais, buscas por MacBook e iPhone e busca sem resultado. |
+| `@regression` | Os 12 cenários da demo, incluindo login, recuperação de senha, cadastro e busca. |
 
 ```shell
 mvn -f TutorialsNinja/pom.xml clean test -Dbrowser.type=chrome -Dbrowser.headless=true -Dcucumber.filter.tags=@smoke
 ```
 
-Run full regression by replacing `@smoke` with `@regression`. For a syntax/step-binding check without opening a browser, add `-Dcucumber.execution.dry-run=true`; a dry run does not validate browser behavior.
+Para selecionar a suíte completa da demo, troque `@smoke` por `@regression`. Sem filtro, o Maven inclui os cenários locais e externos, além dos testes de unidade.
 
-The suite depends on a public demo website and its current catalog. Account scenarios also depend on test data; passing smoke scenarios does not certify full regression. See [CHANGELOG.md](CHANGELOG.md) for the unreleased changes.
-### Isolated browser checks / Testes de navegador isolados
+As buscas parametrizadas conferem o nome do produto; a busca negativa verifica o texto da mensagem. Login e cadastro possuem validações explícitas, incluindo a rejeição de e-mail duplicado.
 
-Automatic CI executes **three `@local` scenarios** with the real Selenium browser driver and the shared search page objects. Each scenario starts an ephemeral JDK HTTP server with a small owned storefront fixture and stops it during cleanup. Two scenarios search for MacBook/iPhone; one checks the empty-search message.
+**Limitação atual:** a demo apresenta uma tela de verificação de acesso para a automação no GitHub. Os 12 cenários externos ainda não foram validados funcionalmente nesta atualização. Sua execução exige um ambiente autorizado que permita automação, além dos dados necessários aos fluxos de conta. A suíte local não substitui essa validação.
+
+## Configuração
+
+O arquivo `TutorialsNinja/src/main/resources/ConfigurationFile/config.properties` define a URL da demo, o navegador padrão e o tempo de carregamento.
+
+| Propriedade da JVM | Finalidade |
+| --- | --- |
+| `browser.type` | Selecionar `chrome` ou `firefox`. |
+| `browser.headless` | Usar `true` para executar sem janela visível. |
+| `app.url` | Sobrescrever a URL da aplicação externa. |
+| `pageLoadTimeout` | Definir o limite de carregamento em segundos. |
+| `cucumber.filter.tags` | Selecionar os cenários por expressão de tags. |
+| `cucumber.execution.dry-run` | Conferir os passos sem executar a interação com o navegador. |
+
+Nos cenários `@local`, a URL é substituída temporariamente pelo servidor local e restaurada ao final.
+
+Para conferir os vínculos dos passos dos 15 cenários Cucumber:
 
 ```shell
-cd TutorialsNinja
-mvn clean test -Dbrowser.type=chrome -Dbrowser.headless=true -Dcucumber.filter.tags=@local
+mvn -f TutorialsNinja/pom.xml test -Dcucumber.execution.dry-run=true
 ```
 
-These checks validate framework integration with a controlled UI. They do **not** validate the external demo, login, registration, or a production storefront. The fixture has a fixed two-product catalog and no account features.
+Essa conferência não valida o comportamento da aplicação. Os dois testes de unidade continuam sendo executados normalmente.
 
-The external demo currently shows an access-verification screen to GitHub-hosted automation. Its `@smoke`/`@regression` suites remain available for an authorized environment that permits automation, but are not certified by the local suite. Manual workflow runs allow selecting these tags; automatic runs use `@local`.
+## Integração contínua e relatórios
 
-A normal unfiltered `mvn test` includes both local and external features. Use explicit tags when you want isolated execution. Parallel execution is not enabled: the existing shared configuration and temporary URL override require sequential scenarios.
-### Validation scope
+O workflow `.github/workflows/CI-pipeline.yml` acompanha pushes e pull requests para `fix/ci-failure-reporting` (branch padrão), `master` e `Refactor`.
 
-Automatic CI runs the three local browser scenarios and two driver-cleanup unit tests on **both Chrome and Firefox**, sequentially to reuse the Maven and Allure caches. Manual runs use the selected browser. Each browser has a separate downloadable report and raw Surefire results.
+Nas execuções automáticas, ele roda os três cenários locais e os dois testes de unidade em **Chrome e Firefox**, em sequência para reutilizar os caches. A execução manual permite escolher um navegador e a expressão de tags.
 
-All 15 Cucumber scenarios passed step-binding validation (dry run). This checks syntax and glue only: the 12 external-demo scenarios remain unverified against the live application because of its access-verification screen. GitHub Pages deployment is not exercised by PR runs.
+O pipeline prepara Java 21, executa os testes, gera o relatório Allure e disponibiliza os resultados por navegador. Falhas de teste fazem o CI falhar. Maven e Allure utilizam cache; o download do Allure tem tentativas limitadas para falhas temporárias.
+
+Os artefatos `ui-results-chrome` e `ui-results-firefox` incluem o relatório HTML e os resultados do Surefire. Os arquivos ficam disponíveis na página da execução do GitHub Actions por sete dias.
+
+Para visualizar os resultados locais dos cenários Cucumber:
+
+```shell
+allure serve TutorialsNinja/target/allure-results
+```
+
+Os resultados de unidade e dos cenários também ficam em `TutorialsNinja/target/surefire-reports`. Os arquivos atuais do Allure ficam dentro de `target`, para evitar misturar resultados antigos com uma nova execução.
+
+A etapa existente de publicação no GitHub Pages está restrita ao Chrome em execuções de `master` fora de pull requests. Ela não publica a partir da nova branch padrão e não foi validada nesta atualização. Os artefatos da execução são a referência para os resultados recentes.
+
+## Validação da atualização de novembro de 2026
+
+- Cinco testes passaram em Chrome e em Firefox no GitHub Actions: três cenários locais e dois testes de unidade por navegador.
+- Os relatórios Allure e os artefatos dos dois navegadores foram gerados.
+- Os 15 cenários Cucumber passaram na conferência de vínculos dos passos.
+- A suíte externa e a publicação no GitHub Pages permanecem sem validação funcional.
+
+[Consultar a execução validada](https://github.com/ThiagoMaths/Java-Selenium-Cucumber-Framework/actions/runs/46330168749).
+
+As alterações estão registradas em [CHANGELOG.md](CHANGELOG.md).

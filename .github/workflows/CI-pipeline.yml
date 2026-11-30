@@ -2,9 +2,9 @@ name: Java UI Automation CI
 
 on:
   push:
-    branches: [ master, Refactor ]
+    branches: [ master, Refactor, fix/ci-failure-reporting ]
   pull_request:
-    branches: [ master, Refactor ]
+    branches: [ master, Refactor, fix/ci-failure-reporting ]
   workflow_dispatch:
     inputs:
       browser:
