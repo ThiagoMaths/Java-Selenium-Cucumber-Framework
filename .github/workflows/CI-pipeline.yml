@@ -13,9 +13,9 @@ on:
         options: [chrome, firefox]
         default: chrome
       tags:
-        description: Cucumber expression (use @regression for the full suite)
+        description: '@local for owned fixture; @smoke or @regression for external demo'
         type: string
-        default: '@smoke'
+        default: '@local'
 
 jobs:
   test-and-report:
@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 15
     env:
       TEST_BROWSER: ${{ inputs.browser || 'chrome' }}
-      CUCUMBER_TAGS: ${{ inputs.tags || '@smoke' }}
+      CUCUMBER_TAGS: ${{ inputs.tags || '@local' }}
 
     permissions:
       contents: write
@@ -54,7 +54,7 @@ jobs:
       - name: 5. Set up Allure Commandline
         if: always()
         run: |
-          wget https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/2.29.0/allure-commandline-2.29.0.zip
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 10 --max-time 120 --output allure-commandline-2.29.0.zip https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/2.29.0/allure-commandline-2.29.0.zip
           
           sudo apt-get update -y && sudo apt-get install -y unzip
           

@@ -64,7 +64,7 @@ This pipeline automatically triggers on pushes and pull requests to `master` and
 
 **The automated pipeline performs the following steps:**
 1.  **Set up:** Checks out the code, sets up JDK 21, and caches Maven dependencies.
-2.  **Test Execution:** Runs the `@smoke` scenarios by default in a **headless Linux environment**.
+2.  **Test Execution:** Runs the `@local` scenarios against an owned minimal UI fixture by default in a **headless Linux environment**.
 3.  **Report Generation:** Uses `allure-commandline` to generate the HTML report from the test results (even if tests fail).
 4.  **Report Deployment:** On pushes to `master` or manual runs from `master`, publishes the generated `allure-report` folder to a dedicated `gh-pages` branch.
 
@@ -143,7 +143,7 @@ Este pipeline é disparado automaticamente em pushes e pull requests para `maste
 
 **O pipeline automatizado executa os seguintes passos:**
 1.  **Configuração:** Clona o código, configura o JDK 21 e armazena as dependências do Maven em cache.
-2.  **Execução de Testes:** Roda os cenários `@smoke` por padrão num ambiente **Linux headless**.
+2.  **Execução de Testes:** Roda os cenários `@local` em uma página de teste própria por padrão num ambiente **Linux headless**.
 3.  **Geração de Relatório:** Usa o `allure-commandline` para gerar o relatório HTML a partir dos resultados (mesmo que os testes falhem).
 4.  **Deploy do Relatório:** Em pushes para `master` ou execuções manuais a partir de `master`, publica a pasta `allure-report` gerada para um *branch* dedicado `gh-pages`.
 
@@ -170,3 +170,17 @@ mvn -f TutorialsNinja/pom.xml clean test -Dbrowser.type=chrome -Dbrowser.headles
 Run full regression by replacing `@smoke` with `@regression`. For a syntax/step-binding check without opening a browser, add `-Dcucumber.execution.dry-run=true`; a dry run does not validate browser behavior.
 
 The suite depends on a public demo website and its current catalog. Account scenarios also depend on test data; passing smoke scenarios does not certify full regression. See [CHANGELOG.md](CHANGELOG.md) for the unreleased changes.
+### Isolated browser checks / Testes de navegador isolados
+
+Automatic CI executes **three `@local` scenarios** with the real Selenium browser driver and the shared search page objects. Each scenario starts an ephemeral JDK HTTP server with a small owned storefront fixture and stops it during cleanup. Two scenarios search for MacBook/iPhone; one checks the empty-search message.
+
+```shell
+cd TutorialsNinja
+mvn clean test -Dbrowser.type=chrome -Dbrowser.headless=true -Dcucumber.filter.tags=@local
+```
+
+These checks validate framework integration with a controlled UI. They do **not** validate the external demo, login, registration, or a production storefront. The fixture has a fixed two-product catalog and no account features.
+
+The external demo currently shows an access-verification screen to GitHub-hosted automation. Its `@smoke`/`@regression` suites remain available for an authorized environment that permits automation, but are not certified by the local suite. Manual workflow runs allow selecting these tags; automatic runs use `@local`.
+
+A normal unfiltered `mvn test` includes both local and external features. Use explicit tags when you want isolated execution. Parallel execution is not enabled: the existing shared configuration and temporary URL override require sequential scenarios.

@@ -10,3 +10,4 @@
 - Propagate test failures to CI while preserving Allure reports; publish Pages only from master outside pull requests.
 - Correct local execution commands and remove the unused preview compiler flag.
 - Keep current Allure results inside the cleanable Maven target directory to avoid mixing tracked historical results into the new report.
+- Add three isolated Selenium search scenarios against an owned local HTTP fixture; automatic CI uses @local while external demo suites remain explicit and unverified.
