@@ -1,3 +1,4 @@
+@regression
 Feature: Login functionality scenarios
 
   @Login @One
@@ -16,7 +17,7 @@ Feature: Login functionality scenarios
     And I click on Login button
     Then I should see an error message that the credentials are invalid
 
-  @Login @Three
+  @Login @Three @smoke
   Scenario: Verify whether the User is not able login without providing credentials
     Given I launch the application
     And I navigate to Account Login page

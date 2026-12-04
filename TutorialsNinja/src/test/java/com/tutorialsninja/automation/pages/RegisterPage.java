@@ -160,6 +160,7 @@ public class RegisterPage {
     }
 
     public boolean duplicateAccount() {
-        return Elements.isDisplayed(driver, registerBreadCrumb);
+        return Elements.isDisplayed(driver, dangerWarning)
+                && dangerWarning.getText().contains("E-Mail Address is already registered");
     }
 }

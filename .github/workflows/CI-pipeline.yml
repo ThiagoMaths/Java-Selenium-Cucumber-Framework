@@ -2,12 +2,33 @@ name: Java UI Automation CI
 
 on:
   push:
-    branches: [ Refactor ]
+    branches: [ master, Refactor, fix/ci-failure-reporting ]
+  pull_request:
+    branches: [ master, Refactor, fix/ci-failure-reporting ]
   workflow_dispatch:
+    inputs:
+      browser:
+        description: Browser for the UI scenarios
+        type: choice
+        options: [chrome, firefox]
+        default: chrome
+      tags:
+        description: '@local for owned fixture; @smoke or @regression for external demo'
+        type: string
+        default: '@local'
 
 jobs:
   test-and-report:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        browser: ${{ fromJSON(inputs.browser == 'firefox' && '["firefox"]' || inputs.browser == 'chrome' && '["chrome"]' || '["chrome","firefox"]') }}
+    env:
+      TEST_BROWSER: ${{ matrix.browser }}
+      CUCUMBER_TAGS: ${{ inputs.tags || '@local' }}
 
     permissions:
       contents: write
@@ -33,34 +54,44 @@ jobs:
       - name: 4. Run tests with Maven
         working-directory: ./TutorialsNinja
         run: |
-          mvn clean test -Dbrowser.type=chrome -Dbrowser.headless=true -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer=warn
-        continue-on-error: true
+          mvn --batch-mode --no-transfer-progress clean test "-Dbrowser.type=$TEST_BROWSER" -Dbrowser.headless=true "-Dcucumber.filter.tags=$CUCUMBER_TAGS" -DpageLoadTimeout=60 -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer=warn
+
+      - name: Cache Allure Commandline
+        if: always()
+        id: allure-cache
+        uses: actions/cache@v4
+        with:
+          path: ./allure-tool
+          key: ${{ runner.os }}-allure-commandline-2.29.0
 
       - name: 5. Set up Allure Commandline
+        if: always() && steps.allure-cache.outputs.cache-hit != 'true'
         run: |
-          wget https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/2.29.0/allure-commandline-2.29.0.zip
-          
-          sudo apt-get update -y && sudo apt-get install -y unzip
-          
-          unzip allure-commandline-2.29.0.zip -d ./allure-tool
-          
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 10 --max-time 120 --output allure-commandline-2.29.0.zip https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/2.29.0/allure-commandline-2.29.0.zip
+          unzip -q allure-commandline-2.29.0.zip -d ./allure-tool
+
+      - name: Add Allure to PATH
+        if: always()
+        run: |
           echo "$GITHUB_WORKSPACE/allure-tool/allure-2.29.0/bin" >> $GITHUB_PATH
 
       - name: 6. Generate Allure Report
         if: always()
         run: |
-          allure generate ./TutorialsNinja/allure-results -c -o ./TutorialsNinja/allure-report
+          allure generate ./TutorialsNinja/target/allure-results -c -o ./TutorialsNinja/allure-report
 
       - name: 7. Upload Allure Report as Artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: allure-report
-          path: ./TutorialsNinja/allure-report
+          name: ui-results-${{ matrix.browser }}
+          path: |
+            ./TutorialsNinja/allure-report
+            ./TutorialsNinja/target/surefire-reports
           retention-days: 7
 
       - name: 8. Deploy Report to GitHub Pages
-        if: always()
+        if: always() && matrix.browser == 'chrome' && github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

@@ -56,6 +56,11 @@ public class HeadersSectionPage {
         Elements.click(driver, buttonSearch);
     }
 
+    public void searchProduct(String product) {
+        Elements.TypeText(driver, searchField, product);
+        Elements.click(driver, buttonSearch);
+    }
+
     public void searchProductsInvalid() throws IOException {
         String productInvalid = CSVReader.readInvalidCSVFile();
 
